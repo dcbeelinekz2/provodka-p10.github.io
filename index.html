@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0f172a">
+<title>Проводка ЭБУ P10 GA16DS</title>
+<meta name="claude:search" content="Справочник проводки блока управления Nissan Primera P10 GA16DS с катализатором. Нажмите контакт разъёма или выберите узел, чтобы увидеть цвет провода, разъёмы и порядок проверки. Есть заводские схемы с увеличением.">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<style>
+:root{--bg:#0f172a;--card:#1e293b;--fg:#f8fafc;--mut:#9fb0c6;--line:#3b4a63;--acc:#3b82f6}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.45 system-ui,sans-serif}
+main{max-width:520px;margin:auto;padding:10px 8px 40px}
+h1{font-size:18px;margin:4px 0}h2{font-size:16px;margin:0 0 6px}.mut{color:var(--mut);font-size:13px}
+button,input{font:inherit;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px;cursor:pointer}
+input{width:100%;cursor:text}
+nav{display:flex;gap:6px;position:sticky;top:0;background:var(--bg);padding:6px 0;z-index:2}
+nav button,.tools button{flex:1}button[aria-pressed=true]{background:var(--acc);border-color:var(--acc)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px;margin:8px 0}
+.conn{display:grid;gap:2px;margin:4px 0 10px}
+.pin{padding:4px 0 3px;border-radius:5px;font-size:12px;min-width:0}
+.pin i,.sw{display:block;height:6px;margin:3px 2px 0;border-radius:2px;border:1px solid #94a3b8}
+.sw{display:inline-block;width:34px;height:12px;margin:0 6px 0 0;vertical-align:-1px}
+.pin:disabled{opacity:.3;cursor:default}
+.w{display:flex;justify-content:space-between;gap:8px;width:100%;text-align:left;margin-top:5px;font-size:14px}
+.tools{display:flex;gap:6px;margin:6px 0}
+.view{overflow:auto;background:#fff;border-radius:8px;max-height:72vh}
+.view img{display:block;max-width:none;width:100%}
+summary{cursor:pointer;font-weight:600}
+</style>
+</head>
+<body>
+<main>
+<h1>Проводка ЭБУ · Primera P10 GA16DS</h1>
+<div class="mut">Карбюратор, модели с катализатором</div>
+<nav id="nav"></nav>
+
+<section data-t="Разъём">
+  <div class="mut">Вид со стороны жгута (значок H.S.). Нажмите контакт.</div>
+  <div id="conns"></div>
+  <div id="info" class="card" aria-live="polite">Выберите контакт.</div>
+  <div class="card mut">Перед снятием разъёма ЭБУ отключите «минус» АКБ. Для замера напряжения верните клемму при снятом разъёме. Сопротивление меряйте при выключенном зажигании и только со стороны жгута, не на самом блоке. Щупами не замыкайте соседние контакты.</div>
+</section>
+
+<section data-t="Узлы" hidden>
+  <input id="q" type="search" placeholder="Поиск: датчик, F14, BR/W, 31" aria-label="Поиск узла">
+  <div id="parts"></div>
+</section>
+
+<section data-t="Схемы" hidden>
+  <div class="tools" id="pick"></div>
+  <div class="tools"><button id="minus">− Меньше</button><button id="plus">+ Крупнее</button></div>
+  <div class="view" id="view"><img id="img" alt="Заводская схема"></div>
+  <div class="card mut">Цвета: B чёрный, W белый, R красный, G зелёный, L синий, Y жёлтый, BR коричневый, OR оранжевый, PU фиолетовый. BR/W: коричневый с белой полосой.</div>
+</section>
+</main>
+<script>
+const COL={B:"#111",W:"#fff",R:"#dc2626",G:"#16a34a",L:"#2563eb",Y:"#facc15",BR:"#8b5a2b",OR:"#f97316",PU:"#9333ea"};
+const sw=c=>{const[a,b]=c.split("/");return b?`linear-gradient(${COL[a]} 0 33%,${COL[b]} 33% 66%,${COL[a]} 66%)`:COL[a]};
+const OUT="Снимите разъём ЭБУ, зажигание ON: на этом контакте жгута должно быть около 12 В (через обмотку). Нет напряжения: проверьте общий плюс, обмотку и провод.";
+const GND="Прозвонка на «массу» кузова: около 0 Ом.";
+const PINS={
+1:["PU","Сигнал стартера","F21 → M43 → блок предохранителей","+12 В только во время прокрутки стартером."],
+2:["OR/B","Задние противотуманки (сигнал нагрузки)","M28 → реле E37","+12 В при включённых задних противотуманках. Такого же цвета провод у контакта 107, не путайте."],
+3:["W/B","Переключатель вентилятора печки","F21 → M43 → M34","Переключатель замыкает на массу. Щёлкайте скоростями и следите за прозвонкой."],
+4:["BR/W","Сигнал работы вентилятора радиатора","M28 → реле вентилятора E5","+12 В, когда крутится вентилятор."],
+5:["L/W","Обогрев заднего стекла","F23 → M45 → реле M14","+12 В при включённом обогреве."],
+8:["R","Диагностическая колодка","F21 → M43 → M12","Прозвоните провод до колодки M12."],
+9:["G/OR","Выключатели нейтрали и сцепления","F21 → M43 → M18 / E222","Замыкание на массу меняется при нейтрали и нажатии сцепления."],
+12:["Y/G","Датчик скорости (в щитке приборов)","F21 → M43 → M23","При медленном прокатывании машины контакт должен замыкаться и размыкаться на массу."],
+15:["G/Y","Датчик давления ГУР","F12","Выключатель на массу. Срабатывает при вывернутом руле на работающем моторе."],
+16:["Y","Концевик дроссельной заслонки","F7","Выключатель на массу. Прозвонка должна меняться при нажатии на газ."],
+18:["B","Датчик угла коленвала (в трамблёре), сигнал","F2","Провод чёрный и экранированный, но это НЕ масса. Прозвоните до F2."],
+19:["W","Датчик угла коленвала (в трамблёре), сигнал","F2","Экранированный провод. Прозвоните до F2."],
+20:["B","Масса датчиков: температуры и разрежения","F14, F4","Прозвоните до чёрных проводов в F14 и F4. Масса идёт через сам блок."],
+21:["W","Лямбда-зонд","F16","Экранированный провод. Прозвоните до F16."],
+22:["B","Масса ЭБУ","F15 (двигатель)",GND],
+26:["W","Управление коммутатором (силовой транзистор)","F5","Прозвоните до белого провода в F5."],
+30:["OR","Датчик разрежения (boost pressure), сигнал","F4","Прозвоните до F4."],
+31:["L/OR","Датчик температуры двигателя, сигнал","F14","При снятом разъёме ЭБУ сопротивление между 31 и 20 равно сопротивлению датчика."],
+32:["B","Масса ЭБУ","F15 (двигатель)",GND],
+101:["W/B","Питание ЭБУ от реле E.C.C.","M4/E101 → реле E5","+12 В при зажигании ON. Нет: проверьте плавкую вставку, реле E.C.C., провода W (вход) и B/R (обмотка), диод E9."],
+103:["BR","Соленоид состава смеси","F8 (карбюратор)",OUT],
+104:["Y/G","Клапан отсечки топлива","F7 (карбюратор)",OUT],
+107:["OR/B","Реле подогрева смеси","реле E5",OUT],
+108:["L","Соленоид ускорительного насоса","F7 (карбюратор)",OUT],
+109:["B","Масса ЭБУ","масса двигателя F15",GND],
+112:["BR/W","Соленоид повышения холостых (idle-up)","F8 (карбюратор)",OUT],
+116:["L/B","Клапан подачи воздуха в выпуск (A.I.V.)","F6",OUT]};
+const PARTS=[
+["Реле E.C.C.","E5",[["W","вход +12 В от плавкой вставки"],["W/B","выход на ЭБУ",101],["B/R","обмотка, +12 В зажигания"],["W/B","обмотка → диод E9 → масса"]]],
+["Датчик угла коленвала","F2",[["W/B","питание",101],["B","сигнал",18],["W","сигнал",19],["B","масса"]]],
+["Датчик разрежения","F4",[["W/B","питание",101],["OR","сигнал",30],["B","масса датчиков",20]]],
+["Датчик температуры двигателя","F14",[["L/OR","сигнал",31],["B","масса датчиков",20]]],
+["Лямбда-зонд","F16",[["W","сигнал",21]]],
+["Силовой транзистор (коммутатор)","F5",[["W","управление",26],["Y","катушка зажигания"],["B","масса"]]],
+["Катушка зажигания","F3",[["BR","+12 В зажигания (по схеме)"],["Y","к коммутатору"]]],
+["Резистор и конденсатор","F9",[["L/B","тахометр"],["Y","катушка"],["B/R","+12 В зажигания"],["B","масса"]]],
+["Карбюратор: соленоиды смеси и холостых","F8",[["BR","состав смеси",103],["BR/W","idle-up",112],["B/Y","общий +12 В, это не масса"]]],
+["Карбюратор: отсечка, насос, концевик","F7",[["Y/G","отсечка топлива",104],["L","ускорительный насос",108],["Y","концевик заслонки",16],["B","масса концевика"],["B/Y","общий +12 В, это не масса"],["BR/W","по схеме: подогрев автоподсоса"]]],
+["Клапан A.I.V.","F6",[["L/B","управление",116],["B/Y","+12 В"]]],
+["Датчик давления ГУР","F12",[["G/Y","сигнал",15],["B","масса"]]],
+["Подогреватель смеси","F10",[["OR/L","питание от реле"],["B","масса"]]],
+["Температурный выключатель вентилятора","F13",[["B/L","к реле вентилятора"],["B","масса"]]]];
+const $=i=>document.getElementById(i);
+function tabs(box,names,fn){names.forEach((n,i)=>{const b=document.createElement("button");b.textContent=n;b.onclick=()=>{[...box.children].forEach(x=>x.setAttribute("aria-pressed",x===b));fn(i)};box.append(b)});box.children[0].click()}
+function pin(n){
+  const p=PINS[n];
+  $("info").innerHTML=`<h2>Контакт ${n}: ${p[1]}</h2><div><span class="sw" style="background:${sw(p[0])}"></span><b>${p[0]}</b></div><div class="mut">Разъёмы: ${p[2]}</div><p>${p[3]}</p>`;
+  document.querySelectorAll(".pin").forEach(b=>b.setAttribute("aria-pressed",b.dataset.n==n));
+}
+const range=(a,b)=>Array.from({length:b-a+1},(_,i)=>a+i);
+[["16 контактов",8,range(101,116)],["12 контактов",6,range(1,12)],["20 контактов",10,[...range(13,22),...range(23,32)]]].forEach(([t,cols,list])=>{
+  $("conns").insertAdjacentHTML("beforeend",`<div class="mut">${t}</div><div class="conn" style="grid-template-columns:repeat(${cols},1fr)">`+list.map(n=>`<button class="pin" data-n="${n}" ${PINS[n]?"":"disabled"}>${n}<i style="background:${PINS[n]?sw(PINS[n][0]):"transparent"}"></i></button>`).join("")+"</div>");
+});
+const nav=$("nav"),secs=[...document.querySelectorAll("section")];
+$("conns").onclick=e=>{const b=e.target.closest(".pin");if(b&&!b.disabled)pin(b.dataset.n)};
+function parts(){
+  const q=$("q").value.trim().toLowerCase();
+  $("parts").innerHTML=PARTS.filter(p=>!q||[p[0],p[1],...p[2].flat()].some(x=>/^\d+$/.test(q)?String(x)===q:String(x).toLowerCase().includes(q))).map(p=>`<details class="card" ${q?"open":""}><summary>${p[0]} · ${p[1]}</summary>`+p[2].map(w=>`<button class="w" ${w[2]?`data-n="${w[2]}"`:""}><span><span class="sw" style="background:${sw(w[0])}"></span>${w[0]}: ${w[1]}</span><b>${w[2]?w[2]+" ›":""}</b></button>`).join("")+"</details>").join("")||'<div class="card">Ничего не найдено.</div>';
+}
+$("q").oninput=parts;parts();
+$("parts").onclick=e=>{const b=e.target.closest("[data-n]");if(b){nav.children[0].click();pin(b.dataset.n);$("info").scrollIntoView({block:"nearest"})}};
+const IMG=[["ЭБУ","schema.jpg",200],["Мотор","engine.png",180],["Кузов","body.png",180],["Разъёмы","pins.jpg",250]];
+let zoom=100;
+const setZoom=z=>{zoom=Math.min(500,Math.max(100,z));$("img").style.width=zoom+"%"};
+tabs($("pick"),IMG.map(x=>x[0]),i=>{$("img").src=IMG[i][1];setZoom(IMG[i][2]);$("view").scrollTo(0,0)});
+$("plus").onclick=()=>setZoom(zoom+50);$("minus").onclick=()=>setZoom(zoom-50);
+tabs(nav,secs.map(s=>s.dataset.t),i=>secs.forEach((s,j)=>s.hidden=i!==j));
+if("serviceWorker" in navigator){try{navigator.serviceWorker.register("sw.js").catch(()=>{})}catch(e){}}
+</script>
+</body>
+</html>
